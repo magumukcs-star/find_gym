@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase'
+import { revalidatePath } from 'next/cache'
 
 export async function createSession(data: {
   title: string
@@ -24,4 +25,16 @@ export async function createSession(data: {
   }
 
   return session.id as string
+}
+
+export async function confirmSessionGym(sessionId: string, gymId: string): Promise<void> {
+  const supabase = createClient()
+  const { error } = await supabase
+    .from('sessions')
+    .update({ confirmed_gym_id: gymId })
+    .eq('id', sessionId)
+  if (error) throw new Error(error.message)
+  revalidatePath(`/sessions/${sessionId}`)
+  revalidatePath(`/sessions/${sessionId}/candidates`)
+  revalidatePath(`/sessions/${sessionId}/result`)
 }

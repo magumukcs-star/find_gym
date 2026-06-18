@@ -4,13 +4,14 @@ import { AvailabilityBadge } from '@/components/ui/Badge';
 
 interface GymCardProps {
   gym: Gym;
+  href?: string;
   sessionMemo?: string;
   availabilityConfirmed?: boolean;
 }
 
-export function GymCard({ gym, sessionMemo, availabilityConfirmed }: GymCardProps) {
+export function GymCard({ gym, href, sessionMemo, availabilityConfirmed }: GymCardProps) {
   return (
-    <Link href={`/gyms/${gym.id}`}>
+    <Link href={href ?? `/gyms/${gym.id}`}>
       <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow active:bg-gray-50">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold text-gray-900 leading-snug">{gym.name}</h3>

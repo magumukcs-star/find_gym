@@ -1,71 +1,83 @@
 # TODO — MVP v0.1
 
-最終更新: 2026-06-18  
-詳細は `docs/review.md` を参照。
+最終更新: 2026-06-18（P1-A修正後）  
+詳細は `docs/p1-review.md` / `docs/p1-a-fix-summary.md` を参照。
 
 ---
 
 ## P0: DBと接続するために必須
 
-- [ ] **セッション作成が id=1 固定になっている問題を解消** ★最優先★  
-  `app/sessions/new/page.tsx` L20 の `setTimeout(() => router.push('/sessions/1'), 500)` を  
-  `createSession()` Server Action 呼び出しに置き換え、作成された実際のセッション ID にリダイレクトする。  
-  これが解消されるまで「セッション作成」画面は実質ダミー。
+- [x] **セッション作成が id=1 固定になっている問題を解消** ✅ 完了  
+  `app/sessions/new/page.tsx` が `createSession()` を呼び出し、実 ID にリダイレクト済み。
 
-- [ ] **schema.sql の gyms テーブルに `allows_individual` / `allows_group` を追加** ✅ 完了  
-  `supabase/schema.sql` と `docs/db-design.md` を更新済み。  
-  Supabase ダッシュボードで schema.sql を再適用すること（既存DBには `ALTER TABLE` が必要）。
+- [x] **schema.sql の gyms テーブルに `allows_individual` / `allows_group` を追加** ✅ 完了
 
-- [ ] **RLS を anon ロールで動くよう修正** ✅ 完了  
-  `supabase/schema.sql` のポリシーを `TO authenticated` → `TO anon` に変更済み。  
-  Supabase ダッシュボードで既存ポリシーを削除し、新ポリシーを適用すること。
+- [x] **RLS を anon ロールで動くよう修正** ✅ 完了
 
 ---
 
 ## P0: 個人利用できる画面の完成
 
-- [ ] **セッション確定 UI**  
-  `app/sessions/[id]/candidates/page.tsx` の体育館タブ、または  
-  `app/sessions/[id]/page.tsx` に「この体育館に決定する」ボタンを追加。  
-  → `sessions.confirmed_gym_id` を更新する Server Action が必要。
+- [x] **体育館 → セッション追加 UI** ✅ 完了  
+  `AddToSessionButton.tsx` 実装済み。sessionId URL パラメータ伝搬・重複防止・追加済み表示すべて動作。
 
-- [ ] **体育館 → セッション追加 UI**  
-  `app/gyms/[id]/page.tsx` に「企画に追加する」ボタンを追加。  
-  セッション選択（ドロップダウン or モーダル）→ `session_gyms` に INSERT。
+- [x] **`/sessions/[id]/result` ページ実装** ✅ 完了  
+  確定体育館・参加者・候補体育館一覧を表示。
 
-- [ ] **`/sessions/[id]/result` ページ実装**（未実装・技術設計書には定義あり）  
-  確定体育館・参加者リスト・開催日を表示する最終確認画面。  
-  `sessions.status === 'confirmed'` かつ `confirmed_gym_id` がセットされた後に遷移。
-
-- [ ] **`/gyms/new` ページ実装**（未実装・技術設計書には定義あり）  
-  フォームから体育館を新規登録する唯一の手段。これがないとマスタが育てられない。  
-  カラム: 名前・住所・最寄り駅・路線・徒歩分数・コート数・料金・駐車場・個人/団体利用可否・メモ。
+- [x] **`/gyms/new` ページ実装** ✅ 完了
 
 ---
 
-## P1: データ永続化（Supabase 接続）
+## P1-A: 機能が壊れている（最優先）
 
-- [ ] **`actions/` ディレクトリ作成と Server Actions 実装**  
-  技術設計書 §4 の4ファイルを実装。  
-  優先順位: `sessions.ts` → `gyms.ts` → `participants.ts` → `candidates.ts`
+- [x] **候補駅の Supabase 永続化** ✅ 完了  
+  `actions/candidates.ts` を新規実装。`addCandidateStation` / `removeCandidateStation` を Server Action として実装し `CandidatesClient` に差し替え済み。リロード後も永続化される。
 
-- [ ] **参加者追加・削除を Server Action に移行**  
-  `app/sessions/[id]/participants/page.tsx` の `useState` 管理を Supabase 永続化に変更。  
-  ページリロードで消えなくする。
+- [x] **`availability_confirmed` の切り替え UI** ✅ 完了  
+  `updateSessionGym` を `actions/gyms.ts` に追加。体育館タブの各カードに「空き未確認 / ✓ 空き確認済」トグルボタンを追加。インラインメモ編集も実装済み。
 
-- [ ] **候補駅の追加・削除を Server Action に移行**  
-  `app/sessions/[id]/candidates/page.tsx` 同様。
+- [x] **確定体育館のセット UI** ✅ 完了  
+  `confirmSessionGym` を `actions/sessions.ts` に追加。体育館タブの各カードに「この体育館に決定」ボタンを追加。決定後は「✓ 決定済」バッジ表示。result ページで確定体育館として表示される。
 
-- [ ] **体育館詳細のメモ保存を Server Action に移行**  
-  `app/gyms/[id]/page.tsx` の `handleSaveMemo` を実際に DB に書く処理に変更。
+---
+
+## P1-B: UX が崩れる
+
+- [ ] **`has_parking` を GymForm に追加**  
+  `GymInput` 型・`GymForm.tsx`・`createGym` / `updateGym` の insert/update に `has_parking` フィールドを追加。  
+  現在: 常に `false` で登録される（DB default があるため作成自体は成功するが機能欠落）。
+
+- [ ] **体育館削除時の cascade 警告を追加**  
+  `GymDeleteButton` の confirm テキストに「この体育館を候補に含む企画からも削除されます」を追記。  
+  `session_gyms.gym_id` に ON DELETE CASCADE が設定されているため。
+
+- [x] **CandidatesClient の体育館カードに sessionId を付与** ✅ 完了  
+  `GymCard` に `href={/gyms/${sg.gym.id}?sessionId=${sessionId}}` を渡すよう修正済み。
+
+---
+
+## P1-C: コード品質
+
+- [x] **`STATUS_LABELS` 未使用 import を削除** ✅ 完了  
+  `app/sessions/[id]/page.tsx` から削除済み。
+
+- [x] **result ページの join エイリアスを統一** ✅ 完了  
+  `.select('*, gym:gyms(*)')` に変更し `sg.gym` アクセスに統一済み。
+
+---
+
+## P1: 実装済み（参照用）
+
+- [x] **`actions/gyms.ts` 実装** — getGyms / getGym / createGym / updateGym / deleteGym / addGymToSession / removeGymFromSession
+- [x] **`actions/sessions.ts` 実装** — createSession
+- [x] **`actions/participants.ts` 実装** — addParticipant / removeParticipant
+- [x] **参加者追加・削除を Server Action に移行** — `ParticipantsClient` が永続化済み
+- [x] **`/gyms/[id]/edit` ページ実装** — `GymForm` の edit モードで動作
+- [x] **体育館詳細を Server Component 化** — searchParams で sessionId 受け取り
 
 ---
 
 ## P2: UX 改善
-
-- [ ] **`/gyms/[id]` を Server Component に分割**  
-  メモ部分だけ Client Component に切り出し、本体を Server Component にする。  
-  `notFound()` の扱いが正しくなる。
 
 - [ ] **BottomNav のアクティブ判定を修正**  
   `/sessions/*` にいるときもホームタブをアクティブにする。  
@@ -74,19 +86,18 @@
 - [ ] **Google Maps リンクの条件を修正**  
   `app/gyms/[id]/page.tsx` の条件を `nearest_station` から `address || (lat && lng)` に変更。
 
+- [ ] **pages の Supabase 直クエリを Server Action 経由に統一**  
+  `app/gyms/page.tsx` と `app/gyms/[id]/page.tsx` が `getGyms()` / `getGym()` を使わず直接 Supabase を呼んでいる（機能上の問題はないがメンテナンス性の問題）。
+
 - [ ] **`ConfirmedBadge` コンポーネントを削除**  
   `components/ui/Badge.tsx` の未使用コンポーネントを削除。
-
-- [ ] **`/gyms/[id]/edit` ページ実装**  
-  体育館情報を更新できるフォームページ。
 
 ---
 
 ## P3: ドキュメント整備
 
 - [ ] **既存 Supabase DB への ALTER TABLE 適用手順を記録**  
-  schema.sql の変更（allows_individual/allows_group, RLS）を既存 DB に適用する手順を  
-  `docs/migration-notes.md` などに記録する。
+  schema.sql の変更を既存 DB に適用する手順を `docs/migration-notes.md` などに記録する。
 
 ---
 
@@ -95,6 +106,8 @@
 | 記号 | 意味 |
 |---|---|
 | P0 | やらないと動かない / DBにつないだら壊れる |
-| P1 | やらないと個人利用できない（データが消える）|
+| P1-A | 機能が壊れている（データ消失・UI 操作不能） |
+| P1-B | 動くが UX が崩れる |
+| P1-C | コード品質・整合性 |
 | P2 | 動くが品質が低い |
 | P3 | ドキュメントのみ |

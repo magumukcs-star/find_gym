@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase';
-import { STATUS_LABELS } from '@/lib/mock-data';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatusBadge } from '@/components/ui/Badge';
 
@@ -123,7 +122,7 @@ export default async function SessionDetailPage({ params }: Props) {
             </div>
           </Link>
 
-          <Link href="/gyms">
+          <Link href={`/gyms?sessionId=${id}`}>
             <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow active:bg-gray-50">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-xl">
@@ -132,6 +131,29 @@ export default async function SessionDetailPage({ params }: Props) {
                 <div>
                   <p className="font-semibold text-gray-900">体育館一覧から探す</p>
                   <p className="text-sm text-gray-500">登録済み体育館を検索・閲覧</p>
+                </div>
+              </div>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                className="h-5 w-5 text-gray-400"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </Link>
+
+          <Link href={`/sessions/${id}/result`}>
+            <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow active:bg-gray-50">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-xl">
+                  📋
+                </span>
+                <div>
+                  <p className="font-semibold text-gray-900">結果・まとめ</p>
+                  <p className="text-sm text-gray-500">参加者・候補体育館・決定結果を確認</p>
                 </div>
               </div>
               <svg
