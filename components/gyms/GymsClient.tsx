@@ -23,8 +23,8 @@ export function GymsClient({ initialGyms, sessionId }: Props) {
 
     const matchesFilter =
       filter === 'all' ||
-      (filter === 'individual' && g.allows_individual) ||
-      (filter === 'group' && g.allows_group)
+      (filter === 'individual' && g.allows_individual === true) ||
+      (filter === 'group' && g.allows_group === true)
 
     return matchesSearch && matchesFilter
   })

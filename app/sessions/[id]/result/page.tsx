@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase';
+import { Gym } from '@/lib/mock-data';
 import { PageHeader } from '@/components/ui/PageHeader';
 
 type Props = { params: Promise<{ id: string }> };
@@ -35,11 +36,11 @@ export default async function SessionResultPage({ params }: Props) {
 
   const confirmedGym =
     session.confirmed_gym_id && sessionGyms
-      ? sessionGyms.find((sg: any) => sg.gym_id === session.confirmed_gym_id)?.gym ?? null
+      ? (sessionGyms.find((sg: { gym_id: string }) => sg.gym_id === session.confirmed_gym_id) as { gym: Gym } | undefined)?.gym ?? null
       : null;
 
   // If confirmed_gym_id exists but not found in session_gyms, fetch directly
-  let confirmedGymDirect: any = null;
+  let confirmedGymDirect: Gym | null = null;
   if (session.confirmed_gym_id && !confirmedGym) {
     const { data } = await supabase
       .from('gyms')
@@ -128,7 +129,7 @@ export default async function SessionResultPage({ params }: Props) {
           </h3>
           {participants && participants.length > 0 ? (
             <div className="rounded-xl border border-gray-200 bg-white shadow-sm divide-y divide-gray-100">
-              {participants.map((p: any) => (
+              {participants.map((p: { id: string; name: string; nearest_station?: string; nearest_station_line?: string; note?: string }) => (
                 <div key={p.id} className="flex items-center justify-between px-4 py-3">
                   <div>
                     <p className="font-medium text-gray-900">{p.name}</p>
@@ -159,7 +160,7 @@ export default async function SessionResultPage({ params }: Props) {
           </h3>
           {sessionGyms && sessionGyms.length > 0 ? (
             <div className="space-y-3">
-              {sessionGyms.map((sg: any) => {
+              {sessionGyms.map((sg: { id: string; gym_id: string; availability_confirmed: boolean; memo?: string | null; gym: Gym | null }) => {
                 const gym = sg.gym;
                 if (!gym) return null;
                 const isConfirmed = gym.id === session.confirmed_gym_id;

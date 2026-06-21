@@ -15,7 +15,14 @@ export function StatusBadge({ status }: { status: SessionStatus }) {
   );
 }
 
-export function AvailabilityBadge({ available }: { available: boolean }) {
+export function AvailabilityBadge({ available }: { available: boolean | null }) {
+  if (available === null || available === undefined) {
+    return (
+      <span className="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-500">
+        ?
+      </span>
+    );
+  }
   return (
     <span
       className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${

@@ -32,6 +32,9 @@ export default async function GymDetailPage({ params, searchParams }: Props) {
     alreadyAdded = !!existing
   }
 
+  const isCandidate = gym.verification_status === 'candidate';
+  const reserveUrl = gym.reservation_url ?? gym.website_url;
+
   const infoRows: { label: string; value: string | null | undefined }[] = [
     {
       label: '最寄り駅',
@@ -40,8 +43,29 @@ export default async function GymDetailPage({ params, searchParams }: Props) {
         : null,
     },
     { label: '徒歩', value: gym.walk_minutes != null ? `${gym.walk_minutes}分` : null },
-    { label: 'コート数', value: gym.court_count != null ? `${gym.court_count}面` : null },
+    {
+      label: 'コート数',
+      value:
+        gym.courts_badminton != null
+          ? `${gym.courts_badminton}面（バドミントン）`
+          : gym.court_count != null
+            ? `${gym.court_count}面`
+            : null,
+    },
+    { label: '利用料金', value: gym.fee_note ?? null },
+    { label: '営業時間', value: gym.hours_note ?? null },
+    { label: '休館日', value: gym.closed_days_note ?? null },
+    { label: '駐車場', value: gym.parking_note ?? null },
   ]
+
+  const confidenceLabel: Record<string, string> = {
+    high: '高（公式サイト確認済）',
+    medium: '中（複数情報源）',
+    low: '低（未確認情報あり）',
+    '高': '高（公式サイト確認済）',
+    '中': '中（複数情報源）',
+    '低': '低（未確認情報あり）',
+  }
 
   return (
     <div>
@@ -66,6 +90,21 @@ export default async function GymDetailPage({ params, searchParams }: Props) {
           <AddToSessionButton gymId={id} sessionId={sessionId} alreadyAdded={alreadyAdded} />
         )}
 
+        {/* 候補データ警告バナー */}
+        {isCandidate && (
+          <div className="rounded-xl border border-yellow-300 bg-yellow-50 px-4 py-3">
+            <p className="text-sm font-semibold text-yellow-800">AI調査候補データ（公式未確認）</p>
+            <p className="mt-0.5 text-xs text-yellow-700">
+              この情報はAI調査ベースです。予約前に必ず公式サイト・電話で詳細をご確認ください。
+            </p>
+            {gym.confidence && (
+              <p className="mt-1 text-xs text-yellow-600">
+                情報信頼度: {confidenceLabel[gym.confidence] ?? gym.confidence}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Availability */}
         <div className="flex gap-4 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
           <div className="flex items-center gap-2 text-sm text-gray-700">
@@ -76,6 +115,9 @@ export default async function GymDetailPage({ params, searchParams }: Props) {
             団体予約
             <AvailabilityBadge available={gym.allows_group} />
           </div>
+          {(gym.allows_individual === null || gym.allows_group === null) && (
+            <span className="text-xs text-gray-400 self-center">? = 要確認</span>
+          )}
         </div>
 
         {/* Info table */}
@@ -95,9 +137,9 @@ export default async function GymDetailPage({ params, searchParams }: Props) {
 
         {/* Action buttons */}
         <div className="space-y-2">
-          {gym.website_url && (
+          {reserveUrl && (
             <a
-              href={gym.website_url}
+              href={reserveUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-300 bg-white py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 transition-colors"
@@ -115,7 +157,17 @@ export default async function GymDetailPage({ params, searchParams }: Props) {
                   d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
                 />
               </svg>
-              予約ページを開く
+              {gym.reservation_url ? '予約ページを開く' : '公式サイトを開く'}
+            </a>
+          )}
+          {gym.source_url && gym.source_url !== reserveUrl && (
+            <a
+              href={gym.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              情報ソースを確認
             </a>
           )}
           {gym.nearest_station && (
@@ -151,7 +203,7 @@ export default async function GymDetailPage({ params, searchParams }: Props) {
         {/* Notes */}
         {gym.notes && (
           <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <h3 className="mb-2 text-sm font-semibold text-gray-700">メモ</h3>
+            <h3 className="mb-2 text-sm font-semibold text-gray-700">メモ・補足</h3>
             <p className="whitespace-pre-wrap text-sm text-gray-600">{gym.notes}</p>
           </div>
         )}

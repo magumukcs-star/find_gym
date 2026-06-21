@@ -10,16 +10,26 @@ interface GymCardProps {
 }
 
 export function GymCard({ gym, href, sessionMemo, availabilityConfirmed }: GymCardProps) {
+  const isCandidate = gym.verification_status === 'candidate';
+  const courtDisplay = gym.courts_badminton ?? gym.court_count;
+
   return (
     <Link href={href ?? `/gyms/${gym.id}`}>
       <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow active:bg-gray-50">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold text-gray-900 leading-snug">{gym.name}</h3>
-          {availabilityConfirmed !== undefined && (
-            <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${availabilityConfirmed ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500'}`}>
-              {availabilityConfirmed ? '空き確認済' : '未確認'}
-            </span>
-          )}
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            {isCandidate && (
+              <span className="rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-700">
+                候補・要確認
+              </span>
+            )}
+            {availabilityConfirmed !== undefined && (
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${availabilityConfirmed ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500'}`}>
+                {availabilityConfirmed ? '空き確認済' : '未確認'}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
@@ -33,14 +43,14 @@ export function GymCard({ gym, href, sessionMemo, availabilityConfirmed }: GymCa
               {gym.nearest_station}駅 {gym.walk_minutes && `徒歩${gym.walk_minutes}分`}
             </span>
           )}
-          {gym.court_count != null && (
+          {courtDisplay != null && (
             <span className="flex items-center gap-1">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5 shrink-0">
                 <rect x="3" y="3" width="18" height="18" rx="2" />
                 <line x1="12" y1="3" x2="12" y2="21" />
                 <line x1="3" y1="12" x2="21" y2="12" />
               </svg>
-              {gym.court_count}コート
+              {courtDisplay}コート
             </span>
           )}
         </div>

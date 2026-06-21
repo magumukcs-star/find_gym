@@ -29,21 +29,55 @@ $$ LANGUAGE plpgsql;
 CREATE TABLE gyms (
   id                    uuid          PRIMARY KEY DEFAULT gen_random_uuid(),
   name                  text          NOT NULL,
+
+  -- 所在地
+  prefecture            text,
+  city                  text,
   address               text,
+
+  -- アクセス情報
   nearest_station       text,
   nearest_station_line  text,
   walk_minutes          int           CHECK (walk_minutes >= 0),
+
+  -- 施設情報
   court_count           int           CHECK (court_count > 0),
+  courts_badminton      int,                        -- バドミントン換算コート数
   hourly_rate           int           CHECK (hourly_rate >= 0),
   has_parking           boolean       NOT NULL DEFAULT false,
-  allows_individual     boolean       NOT NULL DEFAULT true,
-  allows_group          boolean       NOT NULL DEFAULT true,
+
+  -- 利用可否（null = 未確認、true = 可、false = 否）
+  allows_individual     boolean       DEFAULT true,
+  allows_group          boolean       DEFAULT true,
+
+  -- リンク
   website_url           text,
+  source_url            text,                       -- 情報ソースURL
+  reservation_url       text,                       -- 予約ページURL
   phone                 text,
+
+  -- 補足ノート（AI調査データを構造化せず保持）
   notes                 text,
+  fee_note              text,
+  hours_note            text,
+  closed_days_note      text,
+  parking_note          text,
+
+  -- データ品質・検証状態
+  -- verification_status: 'candidate'=AI調査候補, 'verified'=公式確認済, 'rejected'=除外
+  confidence            text,
+  verification_status   text          DEFAULT 'candidate',
+  last_checked          date,
+
+  -- 投入メタデータ
+  -- created_source: 'manual'=手動登録, 'ai_research'=AI調査インポート
+  created_source        text          DEFAULT 'ai_research',
+  is_active             boolean       DEFAULT true,
+
   -- 将来の Google Maps API 連携用（NULL 許容）
   lat                   numeric(10,7),
   lng                   numeric(10,7),
+
   created_at            timestamptz   NOT NULL DEFAULT now(),
   updated_at            timestamptz   NOT NULL DEFAULT now()
 );

@@ -24,18 +24,34 @@ export interface Participant {
 export interface Gym {
   id: string;
   name: string;
+  prefecture?: string;
+  city?: string;
   address?: string;
   nearest_station?: string;
   nearest_station_line?: string;
   walk_minutes?: number;
   court_count?: number;
+  courts_badminton?: number;
   hourly_rate?: number;
   has_parking: boolean;
-  allows_individual: boolean;
-  allows_group: boolean;
+  /** null = 未確認 */
+  allows_individual: boolean | null;
+  /** null = 未確認 */
+  allows_group: boolean | null;
   website_url?: string;
+  source_url?: string;
+  reservation_url?: string;
   phone?: string;
   notes?: string;
+  fee_note?: string;
+  hours_note?: string;
+  closed_days_note?: string;
+  parking_note?: string;
+  confidence?: string;
+  verification_status?: string;
+  last_checked?: string;
+  created_source?: string;
+  is_active?: boolean;
   lat?: number;
   lng?: number;
   created_at: string;
